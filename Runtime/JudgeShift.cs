@@ -10,15 +10,16 @@ namespace OurTaiko
         public double Time, Duration, MoveX, MoveY, FromX, FromY;
     }
 
-    // Where #JPOSSCROLL has moved the judge at a time (OpenTaiko CActImplLaneTaiko.t判定枠移動 and
-    // its per-frame interpolation, GetJPOSCROLLX/Y), in canvas units of the 1920 design, cut to
+    // Where #JPOSSCROLL has moved the judge at a time (OpenTaiko's per-frame interpolation,
+    // CActImplLaneTaiko and GetJPOSCROLLX/Y), in canvas units of the 1920 design, cut to
     // whole units, y down.
     public static class JudgeShift
     {
         public const double Scale = 1920 / 1280.0;
 
-        // OpenTaiko's chart pass: in time order each move starts from the last one's end, and a
-        // move still running when the next starts is cut to the time it had, keeping its pace.
+        // In time order each move starts from the last one's end. A move still running when the
+        // next starts ends then: it keeps its whole distance and goes that much faster, so the
+        // moves add up to what is written (OpenTaiko cuts the distance with the time instead).
         public static void Link(List<ChartJudgeMove> moves)
         {
             ChartJudgeMove last = null;
@@ -26,15 +27,8 @@ namespace OurTaiko
             {
                 if (last != null)
                 {
-                    if (last.Duration > 0)
-                    {
-                        double reached = Math.Max(0, TjaTime.Ms(move.Time) - TjaTime.Ms(last.Time));
-                        if (reached < last.Duration)
-                        {
-                            double rate = reached / last.Duration;
-                            last.Duration = reached; last.MoveX *= rate; last.MoveY *= rate;
-                        }
-                    }
+                    double reached = Math.Max(0, TjaTime.Ms(move.Time) - TjaTime.Ms(last.Time));
+                    if (reached < last.Duration) last.Duration = reached;
                     move.FromX = last.FromX + last.MoveX; move.FromY = last.FromY + last.MoveY;
                 }
                 last = move;

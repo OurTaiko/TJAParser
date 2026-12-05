@@ -20,7 +20,8 @@ namespace OurTaiko
         // 2: times on a grid of a thousandth of a millisecond (TjaTime.OnGrid), no longer cut to a
         // whole one, and OFFSET to the same grid; places no longer added up slot by slot
         // (TjaParser's TimingState); beat clocks written to twelve decimals.
-        public const int Version = 2;
+        // 3: a #JPOSSCROLL the next one interrupts keeps its whole distance (JudgeShift.Link).
+        public const int Version = 3;
 
         public static string Write(TaikoChart chart)
         {
