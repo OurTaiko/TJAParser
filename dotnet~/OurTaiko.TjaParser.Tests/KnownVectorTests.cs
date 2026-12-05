@@ -11,16 +11,16 @@ public class KnownVectorTests
     public void OneMeasureOfDonKa()
     {
         var blocks = ChartHash.OfFile("BPM:120\nCOURSE:Oni\n#START\n1020,\n#END\n");
-        Assert.Equal("v3:1c54646c7d9358babfad6b5485ab63f988907668c34ea6276f0ab59273c83193", Assert.Single(blocks).Hash);
+        Assert.Equal("v2:4bf447484f50655462293e106f2c034aa036bb51c3a01dd1bcc53c4c64fcfd7f", Assert.Single(blocks).Hash);
     }
 
     [Fact]
     public void Donkama2000()
     {
         var hashes = Tja.Hashes(Tja.Fixture("Donkama2000.tja"));
-        Assert.Equal("v3:01d70d82e98f41c2bd486444511e852260e2bc5bdb4b635a75137593e0177403", hashes["Easy/single"]);
-        Assert.Equal("v3:69334a873eed2981f1a077d68a9eaac432de26fbb68a9b24a92b2750c0dfeacb", hashes["Normal/single"]);
-        Assert.Equal("v3:13be96597d7c89dedac9d4253631e3a11e2d21de297de15ea9659c1fcd79f6b4", hashes["Hard/single"]);
-        Assert.Equal("v3:cb3c79e2b8dc46b7fa6b4c8f20b1b2c2b2906a9960710dea27882a75ebc62b41", hashes["Oni/single"]);
+        Assert.Equal("v2:f29f9c37dc28099855ef7611b719f7e1523cb9c449801503f716ba9ea4cfb6d3", hashes["Easy/single"]);
+        Assert.Equal("v2:b575da0afadbc5421c73cf58fe795f3246aa8c145da721b548d344db4be720f4", hashes["Normal/single"]);
+        Assert.Equal("v2:6b53dbc0917833e87ac817669ef0343784cb236dca734986d33ad72ba05946d7", hashes["Hard/single"]);
+        Assert.Equal("v2:605607239f8c0a0488599a0c8b31ad8e8729e137307c695e1e37b5598090e16f", hashes["Oni/single"]);
     }
 }

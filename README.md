@@ -59,7 +59,7 @@ cd dotnet~ && dotnet build TJAParser.slnx && dotnet test TJAParser.slnx
 tjaparser hash <file|->                       游戏能列出的块：course、side、level、branching 与哈希（JSON）
 tjaparser inspect <file|->                    头部元数据 + 文件里每个 #START 块 + 已列出块的哈希与各路线音符（JSON），服务器登记谱面用
 tjaparser canonical <file|-> [course] [side]  某一块被哈希的规范文本（排查两份谱面为何不同）
-tjaparser version                             算法版本，如 v3
+tjaparser version                             算法版本，如 v2
 ```
 
 `inspect` 让两站不再自己解析 TJA。头部：`titles`／`subtitles` 两个字典，键 `origin` 是 `TITLE`／`SUBTITLE` 原样（副标题带 `--`），其余键是语言码 en/ja/ko/zh/zh_tw，值原样——服务器整份存、整份返回，客户端自己按语言挑；另有 `maker`、`genre`、`notesDesigners`、`bpm`、`offset`、`demoStart`、`wave`、`movie`、`movieOffset`、`scenePreset`（`SCENEPRESET` 原文去首尾空白，没有时是空串）。`blocks`：文件顺序，每块 `line`、`course` 原文、`name` 归一后的难度名、`side`、`player`、`style`、`level`、`branching`、`hasNotes`、`maker`，以及 `hash` 或 `error`、`warnings`。能解析的块另有 `notes`：玩家在每条路线上要打的咚／咔（1–4，连打与气球不算）按时间排列，`{"<路线>":{"ms":[…],"kinds":[…]}}`，无分歧的块只有 `unbranched`，分歧块有 `normal`／`expert`／`master`（共通段加上每个分歧在该路线实际演奏的那条，缺 `#E` 用 `#N`、缺 `#M` 用 `#E`，与游戏 `ResolveRoute` 相同）。`ms` 是 `ChartNote.RawMs`：从 `#START` 起的毫秒数，含 `#DELAY`、不含 OFFSET、不取整（`Time` 是取整到毫秒的游玩时刻）。两站用它计算难度定数的原始值（`OurTaikoLogs/Fanmade/docs/2026-10-25-difficulty-constants.md`）；它不进规范文本，哈希不变。能解析的块还有 `scoring`：该块的真打分数表（`ShinuchiScoring`），`{"goodPoints":…,"okPoints":…,"longHitPoints":100,"kiwamiThreshold":…}`；一局的分数是（良 + Ad-Lib 良）× `goodPoints` +（可 + Ad-Lib 可）× `okPoints` + 连打与气球的总打数 × `longHitPoints`，服务器用它从判定数量算分和极分线。同样不进规范文本。
@@ -81,8 +81,8 @@ tjaparser version                             算法版本，如 v3
 输入必须是 UTF-8（可带 BOM）；后端先做自己的 UTF-8 规范化再调用。退出码：0 完成（解析失败的块在 JSON 里带 `error`、无 `hash`），2 用法错误，3 读不到输入或不是 UTF-8，4 文件被拒绝（`hash`、`inspect`）或 `canonical` 指定的块不存在或解析失败。
 
 ```json
-{"version":3,"prefix":"v3:","blocks":[
-  {"course":"Oni","side":"single","level":10,"branching":false,"hash":"v3:848c…9a47"},
+{"version":2,"prefix":"v2:","blocks":[
+  {"course":"Oni","side":"single","level":10,"branching":false,"hash":"v2:848c…9a47"},
   {"course":"Edit","side":"p1","level":10,"branching":true,"error":"Long note is missing its 8 tail …"}]}
 ```
 
@@ -141,7 +141,7 @@ cd dotnet~ && dotnet publish tjaparser -c Release -r linux-musl-x64 -o out   # �
 
 ## 规范文本与哈希
 
-`ChartCanonical.Write(chart)` 把 `TjaParser.Parse` 产出的 `TaikoChart` 写成固定顺序、固定写法的文本，`ChartHash.Of` 对其 UTF-8 字节求 SHA-256，前缀 `v3:`（`v3` 起被下一条打断的 `#JPOSSCROLL` 保留全部距离，见规范 6.11；`v2` 起时刻四舍五入到 0.001 毫秒，不再截到整毫秒；位置不再逐格累加；节拍时钟写到小数 12 位。同一张谱换格数写法，三种滚动方式下哈希都相同，见规范 5.2、5.3）。原则是**只写玩到的**：BPM、MEASURE、SCROLL 怎么写都不影响，只要每个物件的真实时间和在屏幕上的流动速度相同，哈希就相同。
+`ChartCanonical.Write(chart)` 把 `TjaParser.Parse` 产出的 `TaikoChart` 写成固定顺序、固定写法的文本，`ChartHash.Of` 对其 UTF-8 字节求 SHA-256，前缀 `v2:`（`v2` 起时刻四舍五入到 0.001 毫秒，不再截到整毫秒；位置不再逐格累加；节拍时钟写到小数 12 位。同一张谱换格数写法，三种滚动方式下哈希都相同，见规范 5.2、5.3）。原则是**只写玩到的**：BPM、MEASURE、SCROLL 怎么写都不影响，只要每个物件的真实时间和在屏幕上的流动速度相同，哈希就相同。
 
 写进去的：时长；每个音符与小节线的种类、时刻、结束时刻、运动方式（普通滚动写速度 = BPM × SCROLL 的横纵两个积；BM/HB 滚动写头尾的节拍时钟与有效 SCROLL）、SUDDEN 两个时刻、气球数、所属分歧与路线、是否显示、是否分歧首小节；分歧的条件、阈值、大音符限定、l 范围、LEVELHOLD、路线映射、各路线首个物件；SECTION、JPOSSCROLL、GOGO、LEVELHOLD；BPM 时间线只在谱面含 BM/HB 物件时写（同一时刻只留最后一点、BPM 不变的点去掉）；以及游戏实际遍历的 NoteLists（公共段与每条路线）。
 
