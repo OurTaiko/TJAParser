@@ -186,13 +186,17 @@ CRLF、单独的 CR、LF 都算一个换行（与 OpenTaiko 相同）。行号�
 | `7` | 7 | 气球 `Balloon` | 长音符，可写 `7[n]` |
 | `8` | 8 | 长音符结束 | 不产生音符，见 7.3 |
 | `9` | 9 | 薯条 / 彩球 `Kusudama` | 长音符，可写 `9[n]` |
+| `A` | 3 | 手拉手大咚 | OpenTaiko；读成 `BigDon` 并置 `ChartNote.Partner`，判定、计分、音符文字都与 `3` 相同 |
+| `B` | 4 | 手拉手大咔 | OpenTaiko；读成 `BigKa` 并置 `Partner`，其余同 `4` |
 | `C` | 12 | 地雷 `Mine` | OpenTaiko；画出、无音符文字，打中扣分 |
 | `E` | 14 | 未使用 | OpenTaiko 标为未用：先结束未收尾的连打，再当空白并警告 `The unused note E is treated as a blank` |
 | `F` | 15 | Ad-Lib `AdLib` | OpenTaiko；隐藏的加分音符，无音符文字 |
 | `G` | 16 | Kadon `Kadon` | OpenTaiko；紫色音符，咚咔各打一下，音符文字 カドン |
-| 其他（`A` `B` `D` `H`–`Z`、小写字母、符号） | — | — | **块解析失败** `NotSupportedException: Unsupported TJA note: x` |
+| 其他（`D` `H`–`Z`、小写字母、符号） | — | — | **块解析失败** `NotSupportedException: Unsupported TJA note: x` |
 
-`C`、`F`、`G` 都是普通（非长）音符：遇到未收尾的连打时，先在该处结束连打再放下自己（7.3）。
+`A`、`B`、`C`、`F`、`G` 都是普通（非长）音符：遇到未收尾的连打时，先在该处结束连打再放下自己（7.3）。
+
+`A`、`B` 的「值」一栏是它们读成的 `NoteKind`，不是 36 进制值（10、11）。`Partner` 只影响外观（游戏双人时，两边同一时刻都有手拉手音符就画成手拉手，照 YataiDON），不进 `ChartCanonical`：`A0B0,` 与 `3040,` 的哈希相同。这两个字符以前让块解析失败，所以加进来不改变任何已有哈希。
 
 ---
 
@@ -518,7 +522,8 @@ Clock16  16 × Measure             十六分
 | 读不出的 `#BRANCHSTART` 条件 | 保留分歧、条件 None（OpenTaiko 丢弃整条） |
 | 读不出的 `#DELAY` | 丢弃并警告 |
 | 缺 `#E`/`#M` 的显示 | 用 `#N`/`#E`（与 Fanmade 渲染器相同） |
-| 其余字母音符（A、B、D、H–Z） | 不支持，块解析失败 |
+| A、B | 读成大咚／大咔并标 `Partner`（照 YataiDON） |
+| 其余字母音符（D、H–Z） | 不支持，块解析失败 |
 | 未实现的 OpenTaiko 指令 | 丢弃并警告（见 `OurTaikoLogs/OurTaikoPlay/Documentation/2026-10-14-tja-opentaiko-gap-todo.md`） |
 
 ---

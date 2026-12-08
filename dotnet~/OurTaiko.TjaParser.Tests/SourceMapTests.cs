@@ -37,7 +37,7 @@ public class SourceMapTests
                 foreach (var note in chart.Notes)
                 {
                     Assert.True(map.TryGetSpan(note, out var span));
-                    Assert.Equal(NoteCharacters[(int)note.Kind], text[span.Start]);
+                    Assert.Equal(note.Partner ? (char)('A' + note.Kind - NoteKind.BigDon) : NoteCharacters[(int)note.Kind], text[span.Start]);
                     Assert.Same(note, map.NoteAt(span.Start, out bool tail));
                     Assert.False(tail);
                     if (note.IsLong)

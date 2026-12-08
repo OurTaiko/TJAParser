@@ -51,8 +51,6 @@ namespace OurTaiko
     // read by the rules TjaLines reads them by, and each line's tokens follow its kind there.
     public static class TjaSyntax
     {
-        const string Base36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
         public static List<TjaSyntaxToken> Tokenize(string text)
         {
             text = text ?? "";
@@ -86,7 +84,7 @@ namespace OurTaiko
                     while (end < n && kinds[end] == kind && !(kind == TjaSyntaxKind.NewLine) && !(kind == TjaSyntaxKind.Comment && IsBreak(text[end]))) end++;
                 if (kind == TjaSyntaxKind.NewLine && text[start] == '\r' && end < n && text[end] == '\n') end++;
                 NoteKind? note = null;
-                if (kind == TjaSyntaxKind.Note) note = (NoteKind)Base36.IndexOf(text[start]);
+                if (kind == TjaSyntaxKind.Note) note = (NoteKind)TjaParser.NoteValue(text[start], out _);
                 tokens.Add(new TjaSyntaxToken(kind, TextSpan.FromBounds(start, end), note));
                 start = end;
             }
@@ -199,7 +197,7 @@ namespace OurTaiko
                     i = end - 1;
                     continue;
                 }
-                int type = Base36.IndexOf(c);
+                int type = TjaParser.NoteValue(c, out _);
                 roles[i] = c == ',' ? TjaSyntaxKind.Comma
                     : type == 0 ? TjaSyntaxKind.Blank
                     : type == 8 ? TjaSyntaxKind.RollEnd

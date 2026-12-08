@@ -30,7 +30,7 @@ namespace OurTaiko
     public static class TjaCompletion
     {
         // The note characters, in the order offered (TjaText.NoteCharacter says what they are).
-        static readonly string[] Notes = { "1", "2", "3", "4", "5", "6", "7", "9", "8", "0", "G", "C", "F", "," };
+        static readonly string[] Notes = { "1", "2", "3", "4", "5", "6", "7", "9", "8", "0", "A", "B", "G", "C", "F", "," };
 
         // Details in a language ("zh…", "ja…"; anything else, or null, is English).
         public static List<TjaCompletionItem> At(TjaDocument document, int offset, CancellationToken cancel = default, string language = null)

@@ -13,7 +13,7 @@ public class FoldingAndHighlightTests
 {
     static readonly string[] Pieces =
     {
-        "1", "2", "3", "4", "5", "6", "7", "9", "0", "8", ",", "E", "G", "C", "F", "7[ 1 0 ]", " ", "\t", "　", "\r\n", "\n", "\r", "/*", "*/", "//x",
+        "1", "2", "3", "4", "5", "6", "7", "9", "0", "8", ",", "E", "A", "B", "G", "C", "F", "7[ 1 0 ]", " ", "\t", "　", "\r\n", "\n", "\r", "/*", "*/", "//x",
         "#SCROLL 1", "#START", "#END", "COURSE:Oni", "TITLE: a b ", "HELLO", "﻿", "#BRANCHSTART p,1,2", "#N", "#E", "#M", "#BRANCHEND",
     };
 

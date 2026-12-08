@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace OurTaiko
 {
     // Numbered by their TJA character: 1–9, and OpenTaiko's C (mine, a note not to hit), F (Ad-Lib,
-    // a hidden bonus note) and G (Kadon, the purple note) read as base 36.
+    // a hidden bonus note) and G (Kadon, the purple note) read as base 36. OpenTaiko's A and B are
+    // BigDon and BigKa with ChartNote.Partner set.
     public enum NoteKind { Don = 1, Ka, BigDon, BigKa, Roll, BigRoll, Balloon = 7, Kusudama = 9, Mine = 12, AdLib = 15, Kadon = 16 }
     public enum Judgment { None, Good, Ok, Bad, Roll }
     public enum BranchRoute { Normal, Expert, Master }
@@ -45,6 +46,10 @@ namespace OurTaiko
         public int BranchId = -1;
         public BranchRoute Route;
         public bool Display = true, IsBranchStart;
+        // OpenTaiko's A and B: a big don or big ka (Kind is BigDon or BigKa) that the two players
+        // hold hands on (手つなぎ) where both seats have one at the same time. It plays and scores
+        // as the big note it is; only its look differs, so it is not in ChartCanonical.
+        public bool Partner;
         public bool IsLong => IsDrumroll || IsBalloon;
         public bool IsBalloon => Kind == NoteKind.Balloon || Kind == NoteKind.Kusudama;
         public bool IsKa => Kind == NoteKind.Ka || Kind == NoteKind.BigKa;

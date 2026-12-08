@@ -42,9 +42,8 @@ public class KadonTests
         Assert.Throws<NotSupportedException>(() => Parse("1g,\n"));
     }
 
-    // Only letters that are a NoteKind, and E, are read: A, B, D, H and later are not yet.
+    // Only letters that are a NoteKind, A and B (PartnerNoteTests), and E, are read: D, H and later are not yet.
     [Theory]
-    [InlineData("1A,\n")]
     [InlineData("1D,\n")]
     [InlineData("1H,\n")]
     [InlineData("1Z,\n")]

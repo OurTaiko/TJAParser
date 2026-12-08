@@ -61,7 +61,7 @@ public class CompletionTests
     public void InANoteLineTheNotes()
     {
         var notes = At(Head + Body + "10|\n#END\n", out _);
-        Assert.Equal(new[] { "1", "2", "3", "4", "5", "6", "7", "9", "8", "0", "G", "C", "F", "," }, notes.Select(i => i.Label));
+        Assert.Equal(new[] { "1", "2", "3", "4", "5", "6", "7", "9", "8", "0", "A", "B", "G", "C", "F", "," }, notes.Select(i => i.Label));
         Assert.All(notes, i => Assert.Equal(TjaCompletionKind.Note, i.Kind));
         Assert.Equal("Don", notes[0].Detail);
         // A line not begun: the notes and the commands.

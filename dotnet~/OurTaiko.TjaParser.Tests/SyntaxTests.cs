@@ -11,7 +11,7 @@ public class SyntaxTests
 {
     static readonly string[] Pieces =
     {
-        "1", "2", "0", "8", ",", "E", "e", "G", "7[ 1 0 ]", "9[", " ", "\t", "　", "\r\n", "\n", "\r", "/*", "*/", "//x", "/* c */",
+        "1", "2", "0", "8", ",", "E", "e", "A", "B", "G", "7[ 1 0 ]", "9[", " ", "\t", "　", "\r\n", "\n", "\r", "/*", "*/", "//x", "/* c */",
         "#SCROLL 1", "#START", "#start P1", "#END", "COURSE:Oni", "TITLE: a b ", "BPM:1/*z*/20", "HELLO", "﻿",
     };
 
@@ -67,7 +67,7 @@ public class SyntaxTests
                     string token = parser.Tokens[i];
                     var syntax = at[parser.TokenSpans[i].Start];
                     var expected = token[0] == '#' ? TjaSyntaxKind.Command : token == "," ? TjaSyntaxKind.Comma : token[0] == '0' ? TjaSyntaxKind.Blank
-                        : token[0] == '8' ? TjaSyntaxKind.RollEnd : "1234567CFG9".IndexOf(token[0]) >= 0 ? TjaSyntaxKind.Note : TjaSyntaxKind.Unknown;
+                        : token[0] == '8' ? TjaSyntaxKind.RollEnd : "1234567ABCFG9".IndexOf(token[0]) >= 0 ? TjaSyntaxKind.Note : TjaSyntaxKind.Unknown;
                     // A # amid a note line is a token of its own to the parser (read as a command
                     // and warned about); to the tokens it is a character of that note line.
                     if (token == "#" && syntax.Kind == TjaSyntaxKind.Unknown) continue;

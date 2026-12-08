@@ -134,6 +134,8 @@ namespace OurTaiko
                 case "9": return NoteName(NoteKind.Kusudama, language);
                 case "8": return Pick(language, "End of a roll", "连打的结尾", "連打の終わり");
                 case "0": return Pick(language, "Blank", "空白", "空白");
+                case "A": return Pick(language, "Hand-in-hand big don: joins hands with the other player's at the same time (OpenTaiko)", "手拉手大咚：双人时与对方同一时刻的手拉手（OpenTaiko）", "手つなぎ大ドン：二人プレイで相手と同じタイミングなら手をつなぐ（OpenTaiko）");
+                case "B": return Pick(language, "Hand-in-hand big ka: joins hands with the other player's at the same time (OpenTaiko)", "手拉手大咔：双人时与对方同一时刻的手拉手（OpenTaiko）", "手つなぎ大カッ：二人プレイで相手と同じタイミングなら手をつなぐ（OpenTaiko）");
                 case "G": return Pick(language, "Kadon: don and ka together (OpenTaiko)", "咔咚：咚和咔同时打（OpenTaiko）", "カドン：ドンとカッを同時に（OpenTaiko）");
                 case "C": return Pick(language, "Mine: not to be hit (OpenTaiko)", "地雷：不能打（OpenTaiko）", "地雷：叩いてはいけない（OpenTaiko）");
                 case "F": return Pick(language, "Ad-Lib: a hidden bonus note (OpenTaiko)", "Ad-Lib：隐藏的加分音符（OpenTaiko）", "アドリブ：隠しボーナス音符（OpenTaiko）");

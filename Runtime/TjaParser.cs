@@ -142,6 +142,19 @@ namespace OurTaiko
         const string Base36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         // E, which OpenTaiko lists as unused: no note, but read.
         const int Unused = 14;
+        // OpenTaiko's A and B: a big don and a big ka the two players hold hands on (手つなぎ).
+        // They play as 3 and 4; ChartNote.Partner marks them.
+        const int PartnerDon = 10, PartnerKa = 11;
+
+        // A note character's value: its NoteKind, with A and B read as 3 and 4 and `partner` set;
+        // 0, 8 and E as they are; -1 for lower case and symbols. Letters that are no NoteKind keep
+        // their base-36 value.
+        internal static int NoteValue(char c, out bool partner)
+        {
+            int type = Base36.IndexOf(c);
+            partner = type == PartnerDon || type == PartnerKa;
+            return partner ? type - PartnerDon + (int)NoteKind.BigDon : type;
+        }
         // Whether a base-36 value is a NoteKind (Enum.IsDefined, without reflection per note).
         static readonly bool[] IsNoteKind = NoteKinds();
 
@@ -166,7 +179,7 @@ namespace OurTaiko
                     i = close;
                     continue;
                 }
-                int type = Base36.IndexOf(c);
+                int type = NoteValue(c, out _);
                 if (type > 0 && type != 8 && type != Unused && IsNoteKind[type]) return true;
             }
             return false;
@@ -1142,8 +1155,9 @@ namespace OurTaiko
                         addedBar = true;
                     }
                     // A note character is its NoteKind in base 36 (G is 16), upper case only as in OpenTaiko;
-                    // 0 (blank), 8 (roll end) and E (unused) are read but make no note.
-                    int type = Base36.IndexOf(token[0]);
+                    // A and B are big notes with Partner set; 0 (blank), 8 (roll end) and E (unused)
+                    // are read but make no note.
+                    int type = NoteValue(token[0], out bool partner);
                     // Recovery: a note the parser does not know is a blank; an inline count on a note
                     // that is not a balloon, or one that does not read, is ignored.
                     if (type != 0 && type != 8 && type != Unused && (type < 0 || !IsNoteKind[type]))
@@ -1189,7 +1203,7 @@ namespace OurTaiko
                         // OpenTaiko's unknown symbol: it ends an open roll as a note would, then is a blank.
                         if (type == Unused) { Warn(TjaDiagnosticKind.UnusedNoteE, Where); blank = true; }
                         if (blank) goto advance;
-                        var note = NewNote(); note.Kind = (NoteKind)type;
+                        var note = NewNote(); note.Kind = (NoteKind)type; note.Partner = partner;
                         if (note.IsDrumroll) scoreStarts.Add(note, state.ScoreTime);
                         if (note.IsBalloon)
                         {
