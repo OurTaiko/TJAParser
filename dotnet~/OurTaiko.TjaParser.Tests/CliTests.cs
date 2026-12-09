@@ -56,6 +56,18 @@ public class CliTests
         Assert.Contains("\"scenePreset\":\"\"", output);
     }
 
+    // The servers learn from inspect which lyric files a chart names.
+    [Fact]
+    public void InspectListsTheLyricFiles()
+    {
+        var (code, output, _) = Run("LYRICS:a.lrc,b.ass\n" + Tja.Sample, "inspect");
+        Assert.Equal(0, code);
+        Assert.Contains("\"lyrics\":[\"a.lrc\",\"b.ass\"]", output);
+        (code, output, _) = Run(Tja.Sample, "inspect");
+        Assert.Equal(0, code);
+        Assert.Contains("\"lyrics\":[]", output);
+    }
+
     // The servers score uploaded plays from each block's ShinuchiScoring; a block that does not
     // parse has none.
     [Fact]

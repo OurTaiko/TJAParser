@@ -100,7 +100,17 @@ public class SongInfoTests
         // A chart that names no backdrop has none.
         Assert.Equal("", info.ScenePreset);
         Assert.Equal("MIKU", SongInfo.Read("SCENEPRESET: MIKU \n" + Text).ScenePreset);
+        Assert.Empty(info.Lyrics);
         Assert.Equal("Maker", info.Maker);
+    }
+
+    // LYRICS and LYRICFILE (OpenTaiko) name the lyric files; the first header is the one read.
+    [Fact]
+    public void LyricsListTheFilesOfTheFirstHeader()
+    {
+        Assert.Equal(new[] { "a.lrc", "b b.ass" }, SongInfo.Read("LYRICS: a.lrc , b b.ass,\nLYRICS:c.srt\n" + Text).Lyrics);
+        Assert.Equal(new[] { "song.vtt" }, SongInfo.Read("LYRICFILE:song.vtt\n" + Text).Lyrics);
+        Assert.Equal(new[] { "c.srt" }, SongInfo.Read("LYRICS:\nLYRICS:c.srt\n" + Text).Lyrics);
     }
 
     [Fact]

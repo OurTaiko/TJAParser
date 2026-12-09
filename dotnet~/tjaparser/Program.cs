@@ -59,7 +59,7 @@ static int Run(string[] args)
                 Titles = info.Titles, Subtitles = info.Subtitles, Genre = info.Genre, Maker = info.Maker,
                 NotesDesigners = info.NotesDesigners,
                 Bpm = info.Bpm, Offset = info.Offset, DemoStart = info.DemoStart,
-                Wave = info.Wave, Movie = info.Movie, MovieOffset = info.MovieOffset, ScenePreset = info.ScenePreset,
+                Wave = info.Wave, Movie = info.Movie, MovieOffset = info.MovieOffset, ScenePreset = info.ScenePreset, Lyrics = info.Lyrics,
                 Blocks = info.Blocks.Select(b =>
                 {
                     var entry = new InspectedBlock
@@ -201,6 +201,7 @@ sealed class Inspection
     [JsonPropertyName("movie")] public string Movie { get; set; }
     [JsonPropertyName("movieOffset")] public double MovieOffset { get; set; }
     [JsonPropertyName("scenePreset")] public string ScenePreset { get; set; }
+    [JsonPropertyName("lyrics")] public List<string> Lyrics { get; set; }
     [JsonPropertyName("blocks")] public List<InspectedBlock> Blocks { get; set; }
 }
 

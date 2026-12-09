@@ -47,6 +47,10 @@ namespace OurTaiko
         // SCENEPRESET header, as written: the name of the play backdrop the chart asks for (a collab's
         // set, say). What names there are is the game's business; one it does not know plays the usual backdrop.
         public string ScenePreset = "";
+        // LYRICS (or LYRICFILE, OpenTaiko's other name) header: the lyric files, comma-separated and
+        // relative to the chart, in the order written. Their times count from the audio's start.
+        // As in OpenTaiko the first such header is the one read; reading the files is the game's.
+        public readonly List<string> Lyrics = new List<string>();
         // NOTESDESIGNER0–4 by course name (Easy…Edit).
         public readonly Dictionary<string, string> NotesDesigners = new Dictionary<string, string>();
         // Every #START block in file order.
@@ -133,6 +137,11 @@ namespace OurTaiko
                     case "BGMOVIE": info.Movie = value; break;
                     case "MOVIEOFFSET": info.MovieOffset = Number(value, 0); break;
                     case "SCENEPRESET": info.ScenePreset = value.Trim(); break;
+                    case "LYRICS": case "LYRICFILE":
+                        if (info.Lyrics.Count > 0) break;
+                        foreach (string file in value.Split(','))
+                            if (file.Trim().Length > 0) info.Lyrics.Add(file.Trim());
+                        break;
                     case "BPM": info.Bpm = Number(value, info.Bpm); break;
                     case "OFFSET": info.Offset = Number(value, 0); break;
                     case "DEMOSTART": info.DemoStart = Number(value, 0); break;
