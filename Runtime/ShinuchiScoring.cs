@@ -10,7 +10,9 @@ namespace OurTaiko
     // when asked and is not part of ChartCanonical: changing it changes no content hash.
     //
     //   c = 6 / 7.5 / 10 / 15 / 15 (Easy / Normal / Hard / Oni / Edit)
-    //   k = floor(c × T), H = ceil(9k / 8), A = 100 × (B + H)
+    //   reserve(t) = ceil(9 × floor(c × t) / 8): the hits budgeted for t seconds of drumroll
+    //   H = reserve(T); B = Σ min(hits, reserve(its length)) over the balloons and kusudamas
+    //   A = 100 × (B + H)
     //   良 = max(10, 10 × ceil((1000000 − A) / (10 × N))); 1000000 without judged notes
     //   可 = half the 良, down to ten points
     //   kiwami = max(1000000, N × 良 + A)
@@ -26,7 +28,10 @@ namespace OurTaiko
         // Judgeable notes on each whole route (Normal, Expert, Master): OpenTaiko nノーツ数_Branch,
         // which sizes the soul gauge increments of that route.
         public IReadOnlyList<int> RouteNotes { get; }
-        // B: the hits the balloons and kusudamas require, uncapped.
+        // B: the hits the balloons and kusudamas count, each at most what a drumroll of its
+        // ScoreDuration reserves. A balloon asking for more than that (999 hits in four seconds)
+        // is budgeted as such a roll. Fitted to the official per-note points that changed when the
+        // official game started capping balloons (PC/Xbox Ver. 1.3.1.0); see the README.
         public long BalloonHits { get; }
         // T: the drumrolls' ScoreDuration summed, in microseconds. A reversed roll (negative #DELAY)
         // adds nothing.
@@ -43,6 +48,14 @@ namespace OurTaiko
             if (chart == null) throw new ArgumentNullException(nameof(chart));
             var difficulty = SongInfo.DifficultyOf(chart.Course)
                 ?? throw new ArgumentException($"Unsupported course '{chart.Course}'.", nameof(chart));
+            // c: the drumroll hits a second is budgeted at.
+            TjaFraction rate = difficulty switch
+            {
+                Difficulty.Easy => 6,
+                Difficulty.Normal => new TjaFraction(15, 2),
+                Difficulty.Hard => 10,
+                _ => 15,
+            };
             int judgeable = 0;
             long balloonHits = 0;
             TjaFraction rollMicroseconds = 0;
@@ -51,7 +64,7 @@ namespace OurTaiko
                 // A branch without #M counts the route drawn in its place.
                 if (note.BranchId >= 0 && note.Route != chart.Branches[note.BranchId].ResolveRoute(BranchRoute.Master)) continue;
                 if (IsJudgeable(note)) judgeable++;
-                else if (note.IsBalloon) balloonHits += Math.Max(0, note.BalloonHits);
+                else if (note.IsBalloon) balloonHits += (long)BigInteger.Min(Math.Max(0, note.BalloonHits), RollReserve(note.ScoreDuration, rate));
                 else if (note.IsDrumroll && note.ScoreDuration > 0) rollMicroseconds += note.ScoreDuration;
             }
             var routeNotes = new int[3];
@@ -66,20 +79,21 @@ namespace OurTaiko
             BalloonHits = balloonHits;
             RollMicroseconds = rollMicroseconds;
 
-            TjaFraction rate = difficulty switch
-            {
-                Difficulty.Easy => 6,
-                Difficulty.Normal => new TjaFraction(15, 2),
-                Difficulty.Hard => 10,
-                _ => 15,
-            };
-            var k = (rollMicroseconds * rate / 1000000).Floor;
-            var budget = (balloonHits + (9 * k + 7) / 8) * LongHitPoints;
+            var budget = (balloonHits + RollReserve(rollMicroseconds, rate)) * LongHitPoints;
             // With an exhausted budget a 良 is still worth ten points; the kiwami line keeps the budget.
             GoodPoints = judgeable == 0 ? 1000000
                 : (int)BigInteger.Max(10, 10 * new TjaFraction(1000000 - budget, (BigInteger)10 * judgeable).Ceiling);
             OkPoints = GoodPoints / 2 / 10 * 10;
             KiwamiThreshold = (int)BigInteger.Min(int.MaxValue, BigInteger.Max(1000000, (BigInteger)GoodPoints * judgeable + budget));
+        }
+
+        // ceil(9 × floor(c × t) / 8): the hits budgeted for t microseconds of drumroll; none for
+        // a reversed one.
+        static BigInteger RollReserve(TjaFraction microseconds, TjaFraction rate)
+        {
+            if (!(microseconds > 0)) return 0;
+            var k = (microseconds * rate / 1000000).Floor;
+            return (9 * k + 7) / 8;
         }
 
         // Notes 1–4 and the Kadon (G): judged 良/可/不可 and counted for score and gauge. An Ad-Lib (F)

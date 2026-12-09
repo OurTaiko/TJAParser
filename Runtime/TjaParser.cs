@@ -1204,7 +1204,7 @@ namespace OurTaiko
                         if (type == Unused) { Warn(TjaDiagnosticKind.UnusedNoteE, Where); blank = true; }
                         if (blank) goto advance;
                         var note = NewNote(); note.Kind = (NoteKind)type; note.Partner = partner;
-                        if (note.IsDrumroll) scoreStarts.Add(note, state.ScoreTime);
+                        if (note.IsLong) scoreStarts.Add(note, state.ScoreTime);
                         if (note.IsBalloon)
                         {
                             // The list the count comes from: the route's, or outside a route the Normal one.

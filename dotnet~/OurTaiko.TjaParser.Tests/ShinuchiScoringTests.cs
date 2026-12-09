@@ -15,7 +15,7 @@ public class ShinuchiScoringTests
     [InlineData("1111,", "", 250000, 1000000)]
     // Oni, two notes and a three-second roll: k = 45, H = 51, A = 5100.
     [InlineData("1000,\n5000,\n0080,\n1000,", "", 497450, 1000000)]
-    [InlineData("1234,\n5008,\n7008,\n9008,", "BALLOON:150,2", 245580, 1000020)]
+    [InlineData("1234,\n5008,\n7008,\n9008,", "BALLOON:20,2", 248830, 1000020)]
     [InlineData("0000,", "", 1000000, 1000000)]
     public void GoodPointsAndKiwamiFollowTheFormula(string body, string metadata, int good, int kiwami)
     {
@@ -56,8 +56,8 @@ public class ShinuchiScoringTests
     }
 
     [Theory]
-    [InlineData("1110,\n7008,", 328340, 1000020)]
-    [InlineData("1110,\n9008,", 328340, 1000020)]
+    [InlineData("1110,\n7008,", 332670, 1000010)]
+    [InlineData("1110,\n9008,", 332670, 1000010)]
     [InlineData("111G,\n5008,", 249380, 1000020)]
     [InlineData("111F,\n5008,", 332500, 1000000)]
     [InlineData("111C,\n5008,", 332500, 1000000)]
@@ -65,9 +65,52 @@ public class ShinuchiScoringTests
     [InlineData("1110,\n5\n#MEASURE 3/4\n008,", 332640, 1000020)]
     public void SpecialNotesAndToleratedSyntaxUseOneFormula(string body, int good, int kiwami)
     {
-        var score = Score(body, metadata: "BALLOON:150");
+        var score = Score(body, metadata: "BALLOON:20");
         Assert.Equal(good, score.GoodPoints);
         Assert.Equal(kiwami, score.KiwamiThreshold);
+    }
+
+    // A balloon counts its hits up to what a drumroll of its length reserves, ceil(9 × floor(c × t) / 8):
+    // 1.5 seconds is 25 hits at Oni, 11 at Easy.
+    [Theory]
+    [InlineData("Oni", 24, 24)]
+    [InlineData("Oni", 25, 25)]
+    [InlineData("Oni", 26, 25)]
+    [InlineData("Oni", 999, 25)]
+    [InlineData("Edit", 999, 25)]
+    [InlineData("Hard", 999, 17)]
+    [InlineData("Normal", 999, 13)]
+    [InlineData("Easy", 999, 11)]
+    public void BalloonCountsAtMostWhatARollOfItsLengthReserves(string course, int hits, long counted)
+    {
+        Assert.Equal((TjaFraction)1500000, Parse("1000,\n7008,", course, "BALLOON:" + hits).Notes[1].ScoreDuration);
+        Assert.Equal(counted, Score("1000,\n7008,", course, "BALLOON:" + hits).BalloonHits);
+        Assert.Equal(counted, Score("1000,\n9008,", course, "BALLOON:" + hits).BalloonHits);
+    }
+
+    [Fact]
+    public void BalloonsAreCappedOneByOne()
+    {
+        // 25 + 3, not min(999 + 3, 50).
+        var score = Score("1000,\n7008,\n7008,", metadata: "BALLOON:999,3");
+        Assert.Equal(28, score.BalloonHits);
+        Assert.Equal(default, score.RollMicroseconds);
+    }
+
+    // The official per-note points after the official game began capping balloons (PC/Xbox
+    // Ver. 1.3.1.0): before, the uncapped budget gave 980, 1320 and 1480.
+    [Theory]
+    [InlineData("Edit", 943, 1050000, 1060, new[] { 766, 4275000 })]
+    [InlineData("Oni", 681, 0, 1460, new[] { 20, 2025000, 999, 4725000 })]
+    [InlineData("Oni", 611, 5109099, 1610, new[] { 25, 2586207, 25, 1923075, 821, 2333331, 2, 480000, 7, 656250 })]
+    public void OfficialPointsWithCappedBalloons(string course, int notes, int rollMicroseconds, int good, int[] balloons)
+    {
+        var chart = new TaikoChart { Course = course };
+        for (int i = 0; i < notes; i++) chart.Notes.Add(new ChartNote { Kind = NoteKind.Don });
+        if (rollMicroseconds > 0) chart.Notes.Add(new ChartNote { Kind = NoteKind.Roll, ScoreDuration = rollMicroseconds });
+        for (int i = 0; i < balloons.Length; i += 2)
+            chart.Notes.Add(new ChartNote { Kind = NoteKind.Balloon, BalloonHits = balloons[i], ScoreDuration = balloons[i + 1] });
+        Assert.Equal(good, ShinuchiScoring.Of(chart).GoodPoints);
     }
 
     [Fact]
@@ -94,13 +137,13 @@ public class ShinuchiScoringTests
     [Fact]
     public void CommonAndMasterRoutesSupplyTheBudget()
     {
-        var score = Score("1000,\n5008,\n#BRANCHSTART p,50,80\n#N\n1111,\n#E\n7008,\n#M\n1100,\n5008,\n9008,\n#BRANCHEND", metadata: "BALLOONMAS:150");
+        var score = Score("1000,\n5008,\n#BRANCHSTART p,50,80\n#N\n1111,\n#E\n7008,\n#M\n1100,\n5008,\n9008,\n#BRANCHEND", metadata: "BALLOONMAS:20");
         Assert.Equal(3, score.JudgeableNotes);
         Assert.Equal(new[] { 5, 1, 3 }, score.RouteNotes);
-        Assert.Equal(150, score.BalloonHits);
+        Assert.Equal(20, score.BalloonHits);
         Assert.Equal((TjaFraction)3000000, score.RollMicroseconds);
-        Assert.Equal(326640, score.GoodPoints);
-        Assert.Equal(1000020, score.KiwamiThreshold);
+        Assert.Equal(330970, score.GoodPoints);
+        Assert.Equal(1000010, score.KiwamiThreshold);
     }
 
     [Fact]
@@ -118,14 +161,15 @@ public class ShinuchiScoringTests
     [InlineData(10001, 10, 1000120)]
     public void ExhaustedBudgetStillAwardsAtLeastTenPerGood(int hits, int good, int kiwami)
     {
-        var score = Score("1100,\n7008,", metadata: "BALLOON:" + hits);
+        // A balloon a thousand seconds long reserves more than the hits asked.
+        var score = Score("1100,\n7\n#DELAY 1000\n008,", metadata: "BALLOON:" + hits);
         Assert.Equal(good, score.GoodPoints);
         Assert.Equal(kiwami, score.KiwamiThreshold);
     }
 
     [Theory]
     [InlineData("0000,", 1000000)]
-    [InlineData("7008,", 1000100)]
+    [InlineData("7\n#DELAY 1000\n008,", 1000100)]
     public void NoJudgedNotesKeepsMillionPointGood(string body, int kiwami)
     {
         var score = Score(body, metadata: "BALLOON:10001");
@@ -136,7 +180,8 @@ public class ShinuchiScoringTests
     [Fact]
     public void HugeBalloonBudgetsDoNotOverflowBeforeThresholdSaturation()
     {
-        var score = Score("1000,\n7008,\n9008,", metadata: "BALLOON:2147483647,2147483647");
+        const string longest = "\n#DELAY 200000000\n008,";
+        var score = Score("1000,\n7" + longest + "\n9" + longest, metadata: "BALLOON:2147483647,2147483647");
         Assert.Equal(4294967294L, score.BalloonHits);
         Assert.Equal(10, score.GoodPoints);
         Assert.Equal(int.MaxValue, score.KiwamiThreshold);
@@ -145,7 +190,7 @@ public class ShinuchiScoringTests
     [Fact]
     public void NegativeRequirementsAndReversedRollsCannotSubtractFromBudget()
     {
-        var score = Score("1000,\n5\n#DELAY -3\n008,\n7008,", metadata: "BALLOON:-5");
+        var score = Score("1000,\n5\n#DELAY -3\n008,\n7008,\n7\n#DELAY -3\n008,", metadata: "BALLOON:-5,5");
         Assert.Equal(0, score.BalloonHits);
         Assert.Equal(default, score.RollMicroseconds);
         Assert.Equal(1000000, score.GoodPoints);

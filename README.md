@@ -155,25 +155,26 @@ cd dotnet~ && dotnet publish tjaparser -c Release -r linux-musl-x64 -o out   # �
 
 ## 真打计分（0.17.0）
 
-`ShinuchiScoring.Of(chart)` 给出一张谱面的真打分数表：良分 `GoodPoints`（初值）、可分 `OkPoints`、黄条与气球每打 `LongHitPoints`（100），以及极分线 `KiwamiThreshold`。它只由谱面决定（难度、音符、气球打数、黄条时长），游戏、网站、编辑器读到的是同一组数字。调用时从音符算出，不进 `ChartCanonical`，不影响哈希。
+`ShinuchiScoring.Of(chart)` 给出一张谱面的真打分数表：良分 `GoodPoints`（初值）、可分 `OkPoints`、黄条与气球每打 `LongHitPoints`（100），以及极分线 `KiwamiThreshold`。它只由谱面决定（难度、音符、气球打数、黄条与气球的时长），游戏、网站、编辑器读到的是同一组数字。调用时从音符算出，不进 `ChartCanonical`，不影响哈希。
 
 ```text
 c = 6 / 7.5 / 10 / 15 / 15（Easy / Normal / Hard / Oni / Edit）
-k = floor(c × T)，H = ceil(9k / 8)，A = 100 × (B + H)
+预留(t) = ceil(9 × floor(c × t) / 8)：t 秒黄条预留的打数
+H = 预留(T)，B = Σ min(要求打数, 预留(该气球的时长))，A = 100 × (B + H)
 良 = max(10, 10 × ceil((1000000 − A) / (10 × N)))；没有 N 时为 1000000
 可 = 良的一半，向下取到 10 分
 极分线 = max(1000000, N × 良 + A)；超过 int 上限时取 int.MaxValue
 ```
 
 - `N`（`JudgeableNotes`）：1–4 号音符与 Kadon。Ad-Lib、地雷不算。
-- `B`（`BalloonHits`）：气球与 Kusudama 的要求打数之和，不封顶；非正数不计。
+- `B`（`BalloonHits`）：气球与 Kusudama 逐个计入的打数之和。每个最多计入同样时长的黄条预留的打数（Oni 1.5 秒是 25 打）；非正数、时长为负的不计。打数在这以内的普通气球照写的打数算；4 秒要打 999 下这类打不破的气球按同样长的黄条算。官方后来改了这一点（PC/Xbox 版 Ver. 1.3.1.0 起；太鼓の達人 譜面とか Wiki 上旧版、新版的配点都有记录），本式用三张谱的新配点拟合：Rotter Tarmination 裏（N 943，766 打的气球）旧 980 → 新 1060，同曲おに（N 681，20 打与 999 打）1320 → 1460，Don-doko Don-doko Don-doko Don-doko Don-tastic!!! おに（N 611，821 打）1480 → 1610。按这三张谱，Oni 的上限只能在每秒 12.5 到 17.5 打之间；这里取黄条的速率（每秒 16.875 打），其他难度跟着 `c` 变，还没有官方数据核对过。
 - `T`（`RollMicroseconds`，微秒）：各黄条 `ScoreDuration` 之和，先求和再取整；负时长的黄条不计。
 - 只统计共通部分与每个分歧的达人路线（没有 `#M` 时取顶替它的路线）。`RouteNotes` 另给三条路线各自的 `N`，供魂槽使用。
 
-**黄条计分时长** `ChartNote.ScoreDuration`（`TjaFraction`，微秒，只对 5／6）在正常解析遍历里算出，与播放用的 `Time`／`EndTime` 互不影响：
+**长音符计分时长** `ChartNote.ScoreDuration`（`TjaFraction`，微秒，黄条 5／6、气球 7 与 Kusudama 9）在正常解析遍历里算出，与播放用的 `Time`／`EndTime` 互不影响：
 
 - 每拍先取整为 `floor(60000000 / BPM + 1/2)` 微秒，再乘以精确拍数；BPM、`#MEASURE`、`#DELAY` 按原文十进制精确读取，不经过浮点。条内的 `#BPMCHANGE` 分段计算，`#DELAY` 按秒计入，负值照原样。
-- 写明的 `8` 不在本小节十六分网格上时，补 `min(该格拍数, 1/12)` 拍，按结尾处的 BPM 换算。被音符或 `#END` 隐式结束的黄条不补。
+- 写明的 `8` 不在本小节十六分网格上时，补 `min(该格拍数, 1/12)` 拍，按结尾处的 BPM 换算。被音符或 `#END` 隐式结束的长音符不补。
 - 分歧前（或分歧开头、第一个 `#N`／`#E`／`#M` 之前）打开的长音符不能在路线里结束，是错误 `TJA1017`（一个音符只有一个结尾，各路线各自的结尾表示不了）。它可以在 `#BRANCHSTART` 之前结束，或者在各路线里都不结束、到分歧之后再结束，这时三条路线的结尾相同。
-- 手工构造的黄条要自己填 `ScoreDuration`，默认为 0。
+- 手工构造的黄条和气球要自己填 `ScoreDuration`，默认为 0（这样的气球不计入 `B`）。
 - 精确读数保留 40 位小数（含指数的效果），更多的位四舍五入（远离零）；远超 double 的 17 位有效数字，又让超长小数或极端指数的写法不会拖慢逐格计算或耗尽内存。不报错，播放照常按浮点值生效。

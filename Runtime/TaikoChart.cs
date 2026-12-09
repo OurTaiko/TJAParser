@@ -26,9 +26,10 @@ namespace OurTaiko
         // slot-by-slot sum piles up (TjaParser's TimingState). For analysis of note spacing
         // (the servers' difficulty constants); play and the content hash use Time.
         public double RawMs;
-        // Exact scoring duration of a 5/6 drumroll, in microseconds. Independent of Time/EndTime
-        // and excluded from ChartCanonical. Sum the chosen route's durations before rounding.
-        // A manually constructed roll must supply this derived value itself.
+        // Exact scoring duration of a long note (drumroll, balloon, kusudama), in microseconds.
+        // Independent of Time/EndTime and excluded from ChartCanonical. Rolls: sum the chosen
+        // route's durations before rounding; a balloon's caps the hits it counts for scoring.
+        // A manually constructed long note must supply this derived value itself.
         public TjaFraction ScoreDuration;
         public ScrollMode ScrollMode;
         // OpenTaiko's fBMSCROLLTime in measures of four beats: the beat clock at the note (and at a
