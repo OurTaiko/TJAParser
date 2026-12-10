@@ -97,6 +97,9 @@ public class SongInfoTests
         Assert.Equal("a.ogg", info.Wave);
         Assert.Equal("a.mp4", info.Movie);
         Assert.Equal(0.25, info.MovieOffset);
+        // PREIMAGE names the jacket as written; the last one counts, as for the other headers.
+        Assert.Equal("", info.PreImage);
+        Assert.Equal("img\\Jacket.PNG", SongInfo.Read("PREIMAGE:a.png\nPREIMAGE:img\\Jacket.PNG\n" + Text).PreImage);
         // A chart that names no backdrop has none.
         Assert.Equal("", info.ScenePreset);
         Assert.Equal("MIKU", SongInfo.Read("SCENEPRESET: MIKU \n" + Text).ScenePreset);

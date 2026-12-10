@@ -44,6 +44,9 @@ namespace OurTaiko
         // BGMOVIE and MOVIEOFFSET headers, as written / in seconds.
         public string Movie = "";
         public double MovieOffset;
+        // PREIMAGE header, as written: the song's jacket picture, relative to the chart. Showing it
+        // is the game's.
+        public string PreImage = "";
         // SCENEPRESET header, as written: the name of the play backdrop the chart asks for (a collab's
         // set, say). What names there are is the game's business; one it does not know plays the usual backdrop.
         public string ScenePreset = "";
@@ -135,6 +138,7 @@ namespace OurTaiko
                     case "MAKER": info.Maker = value.Trim(); break;
                     case "WAVE": info.Wave = value; break;
                     case "BGMOVIE": info.Movie = value; break;
+                    case "PREIMAGE": info.PreImage = value; break;
                     case "MOVIEOFFSET": info.MovieOffset = Number(value, 0); break;
                     case "SCENEPRESET": info.ScenePreset = value.Trim(); break;
                     case "LYRICS": case "LYRICFILE":
