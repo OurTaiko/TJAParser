@@ -164,6 +164,7 @@ namespace OurTaiko
                 new TjaKeyword("WAVE", Header, TjaOrigin.Tja, false, TjaOnError.None, "2.2", "The audio file.", P("file", TjaValueType.Text)),
                 new TjaKeyword("BGMOVIE", Header, TjaOrigin.Tja, false, TjaOnError.None, "2.2", "The background movie file.", P("file", TjaValueType.Text)),
                 new TjaKeyword("PREIMAGE", Header, TjaOrigin.OpenTaiko, false, TjaOnError.None, "2.2", "The song's jacket picture file, shown on song select.", P("file", TjaValueType.Text)),
+                new TjaKeyword("BGIMAGE", Header, TjaOrigin.OpenTaiko, false, TjaOnError.None, "2.2", "The background picture file, shown behind the play.", P("file", TjaValueType.Text)),
                 new TjaKeyword("MOVIEOFFSET", Header, TjaOrigin.Tja, false, TjaOnError.Default, "2.2", "Seconds the movie starts after the audio.", P("seconds", TjaValueType.Number, "s")),
                 new TjaKeyword("LYRICS", Header, TjaOrigin.OpenTaiko, false, TjaOnError.None, "2.2", "The lyric files (comma-separated), timed from the audio's start.", P("files", TjaValueType.Text)),
                 new TjaKeyword("LYRICFILE", Header, TjaOrigin.OpenTaiko, false, TjaOnError.None, "2.2", "Another name for LYRICS.", P("files", TjaValueType.Text)),

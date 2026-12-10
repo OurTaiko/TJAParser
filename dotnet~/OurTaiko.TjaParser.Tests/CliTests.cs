@@ -56,16 +56,18 @@ public class CliTests
         Assert.Contains("\"scenePreset\":\"\"", output);
     }
 
-    // inspect gives the jacket a chart names, as written.
+    // inspect gives the jacket and the background picture a chart names, as written.
     [Fact]
-    public void InspectGivesTheJacket()
+    public void InspectGivesTheJacketAndTheBackground()
     {
-        var (code, output, _) = Run("PREIMAGE:jacket.png\n" + Tja.Sample, "inspect");
+        var (code, output, _) = Run("PREIMAGE:jacket.png\nBGIMAGE:bg.jpg\n" + Tja.Sample, "inspect");
         Assert.Equal(0, code);
         Assert.Contains("\"preImage\":\"jacket.png\"", output);
+        Assert.Contains("\"bgImage\":\"bg.jpg\"", output);
         (code, output, _) = Run(Tja.Sample, "inspect");
         Assert.Equal(0, code);
         Assert.Contains("\"preImage\":\"\"", output);
+        Assert.Contains("\"bgImage\":\"\"", output);
     }
 
     // The servers learn from inspect which lyric files a chart names.

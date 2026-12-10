@@ -100,6 +100,9 @@ public class SongInfoTests
         // PREIMAGE names the jacket as written; the last one counts, as for the other headers.
         Assert.Equal("", info.PreImage);
         Assert.Equal("img\\Jacket.PNG", SongInfo.Read("PREIMAGE:a.png\nPREIMAGE:img\\Jacket.PNG\n" + Text).PreImage);
+        // BGIMAGE names the picture behind the play the same way.
+        Assert.Equal("", info.BgImage);
+        Assert.Equal("../A/bg.jpg", SongInfo.Read("BGIMAGE:a.png\nBGIMAGE:../A/bg.jpg\n" + Text).BgImage);
         // A chart that names no backdrop has none.
         Assert.Equal("", info.ScenePreset);
         Assert.Equal("MIKU", SongInfo.Read("SCENEPRESET: MIKU \n" + Text).ScenePreset);
