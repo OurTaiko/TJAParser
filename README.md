@@ -35,7 +35,10 @@ dotnet~/                     Unity 忽略的目录：dotnet 工程
   OurTaiko.TjaParser.Benchmarks/      BenchmarkDotNet 基准（解析与编辑器）
   Corpus/                    生成测试谱面（测试与基准共用）
   tools/diff-corpus.sh       两个版本对整个谱库的 inspect 差分
+  OurTaiko.TjaParser.Reference/  写出语料和本库对每一块的读数（哈希、真打配点、音符文字、计分时长），供其他语言的实现对照
 ```
+
+其他语言的实现各在自己的仓库，都以本库为准：Rust 版是 [TJAParser-Rust](https://github.com/OurTaiko/TJAParser-Rust)，它的 `compare.sh` 用上面的 Reference 工程逐块对照。改 `Runtime/` 里影响读数的东西后，要让那边跟着改并重跑对照。
 
 `Runtime/` 下的文件就是游戏仓库 `Assets/OurTaiko/Runtime/Core` 里对应文件的唯一版本；游戏改为引用本包后不再各自保留副本。
 

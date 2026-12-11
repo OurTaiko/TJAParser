@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Writes what the parsers in other languages (TJAParser-Rust) are compared with: the generated
+       corpus and, for each block of each file, what this library reads from it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>tjaparser-reference</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OurTaiko.TjaParser/OurTaiko.TjaParser.csproj" />
+    <Compile Include="../Corpus/**/*.cs" LinkBase="Corpus" />
+  </ItemGroup>
+</Project>
