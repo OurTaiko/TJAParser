@@ -1,4 +1,6 @@
-# TJAParser
+# TJAParser-CSharp
+
+（2026-12-11 由 `TJAParser` 改名；旧地址会重定向到这里。Rust 版在 [TJAParser-Rust](https://github.com/OurTaiko/TJAParser-Rust)。）
 
 OurTaikoPlay 实际游玩所用的 TJA 解析器与谱面模型，独立成库，供三处共用：
 
@@ -47,7 +49,7 @@ dotnet~/                     Unity 忽略的目录：dotnet 工程
 `Packages/manifest.json`：
 
 ```json
-"org.ourtaiko.tjaparser": "https://github.com/OurTaiko/TJAParser.git#v0.3.0"
+"org.ourtaiko.tjaparser": "https://github.com/OurTaiko/TJAParser-CSharp.git#v0.24.0"
 ```
 
 程序集 `OurTaiko.TjaParser` 自动引用（`autoReferenced`），命名空间仍是 `OurTaiko`，游戏代码不需要改 `using`。游戏锁定 tag；服务器端 CLI 用同一个 tag 构建，哈希口径才一致。
